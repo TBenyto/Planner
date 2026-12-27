@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>برنامه مطالعه دی ۱۴۰۵</title><script>try{if(localStorage.getItem('lang')==='en'){document.documentElement.lang='en';document.documentElement.dir='ltr'}}catch(e){}</script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css">
+<style>
+:root{--bg:#0f1115;--card:#171a21;--line:#262b36;--ink:#e9ecf2;--mute:#8b93a7;--acc:#7c9cff;--acc2:#5eead4}
+:root.light{--bg:#f6f7f9;--card:#fff;--line:#e6e8ee;--ink:#171a21;--mute:#6b7280;--acc:#4f6bed;--acc2:#0d9488}
+*{box-sizing:border-box;margin:0;padding:0;font-family:Vazirmatn,Tahoma,sans-serif}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);line-height:1.8;transition:background .4s,color .4s;min-height:100vh}
+body::before,body::after{content:"";position:fixed;z-index:-1;width:46vmax;height:46vmax;border-radius:50%;filter:blur(90px);opacity:.14;animation:drift 18s ease-in-out infinite alternate}
+body::before{background:var(--acc);top:-18vmax;right:-12vmax}body::after{background:var(--acc2);bottom:-20vmax;left:-14vmax;animation-delay:-9s}
+@keyframes drift{to{transform:translate(-8vmax,10vmax) scale(1.15)}}
+.wrap{max-width:1080px;margin:auto;padding:24px 16px 80px}
+h1{font-size:clamp(26px,6vw,44px);font-weight:800;letter-spacing:-.5px;background:linear-gradient(90deg,var(--acc),var(--acc2),var(--acc));background-size:200% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 6s linear infinite}
+@keyframes shine{to{background-position:200% center}}
+h2{font-size:15px;font-weight:600;color:var(--mute);margin:34px 2px 12px;display:flex;align-items:center;gap:12px}h2::after{content:"";flex:1;height:1px;background:var(--line)}
+.sub{color:var(--mute);font-size:13px}
+.hero{display:flex;gap:24px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.hero>div:first-child{flex:1;min-width:240px}
+.ring{position:relative;width:128px;height:128px}.ring svg{transform:rotate(-90deg)}
+.ring circle{fill:none;stroke:var(--line);stroke-width:9}.ring #arc{stroke:var(--acc2);stroke-linecap:round;stroke-dasharray:339.3;stroke-dashoffset:339.3;transition:stroke-dashoffset 1.2s cubic-bezier(.2,.8,.2,1)}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:26px}
+#next{display:inline-block;margin-top:10px;padding:6px 14px;border:1px solid var(--line);border-radius:99px;font-size:14px;background:var(--card)}
+.tools{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;background:color-mix(in srgb,var(--bg) 80%,transparent);position:sticky;top:0;z-index:5;padding:10px 0;margin-top:14px;backdrop-filter:blur(12px)}
+.tools button{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:5px 14px;font-size:13px;cursor:pointer;transition:.25s}
+.tools button:hover{transform:translateY(-2px);border-color:var(--acc)}.tools button.sel{background:var(--acc);border-color:var(--acc);color:#fff}
+.guide{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin-top:14px}
+details{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 16px;font-size:14px}summary{cursor:pointer;font-weight:600}details p{margin-top:8px;color:var(--mute);animation:up .4s}
+.start{display:flex;flex-wrap:wrap;gap:8px}.start span{background:var(--card);border:1px solid var(--line);border-radius:99px;padding:4px 14px;font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;align-items:start}
+article{position:relative;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;transition:transform .3s,box-shadow .3s,border-color .3s,opacity .3s}
+article:hover{transform:translateY(-4px);box-shadow:0 16px 40px #0003}
+article.has{border-color:color-mix(in srgb,var(--acc) 55%,var(--line))}
+article.today{border-color:var(--acc2);animation:glow 2.6s ease-in-out infinite}
+@keyframes glow{50%{box-shadow:0 0 28px color-mix(in srgb,var(--acc2) 40%,transparent)}}
+article.full{opacity:.6}article.full header::after{content:"✓";color:var(--acc2);font-weight:800;animation:pop .5s}
+header{display:flex;gap:8px;align-items:baseline}header strong{font-size:18px}header span{color:var(--mute);font-size:13px}header em{margin-inline-start:auto;font-style:normal;font-size:12px;color:var(--mute)}
+.day-bar{height:3px;background:var(--line);border-radius:3px;margin:8px 0;overflow:hidden}.day-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--acc2),var(--acc));transition:width .6s}
+.exam{font-size:13px;font-weight:700;color:var(--acc);border:1px dashed currentColor;border-radius:10px;padding:4px 10px;margin:6px 0}
+.rest{font-size:12px;color:var(--mute);margin:6px 0}
+.chips{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+.chip{position:relative;overflow:hidden;display:flex;gap:10px;align-items:center;text-align:start;width:100%;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:12px;padding:9px 12px;font-size:14px;cursor:pointer;transition:transform .2s,background .3s,border-color .3s,opacity .3s}
+.chip::before{content:"";flex:none;width:18px;height:18px;border-radius:50%;border:2px solid var(--c);transition:.3s}
+.chip:hover{transform:translateX(-5px);border-color:var(--c)}.chip:active{transform:scale(.97)}
+.chip b{color:var(--c);min-width:52px;font-size:13px}
+.chip.on{background:color-mix(in srgb,var(--c) 14%,transparent);border-color:transparent}.chip.on::before{content:"✓";background:var(--c);color:#fff;font-size:11px;line-height:14px;text-align:center}
+.chip.on span{text-decoration:line-through;color:var(--mute)}
+.chip.pop{animation:pop .45s}@keyframes pop{45%{transform:scale(1.05)}}
+.dim{opacity:.18}
+.ar{--c:#34d399}.fa{--c:#f472b6}.ca{--c:#7c9cff}.ph{--c:#fb923c}.ch{--c:#a78bfa}.gm{--c:#22d3ee}.ds{--c:#d6a15c}.re{--c:#84cc16}.en{--c:#f87171}
+.warn{color:#f87171;font-weight:700}
+.intro article,.intro .hero,.intro .tools{animation:up .7s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0)*60ms)}
+@keyframes up{from{opacity:0;transform:translateY(22px)}}
+.bit{position:fixed;width:8px;height:12px;pointer-events:none;z-index:20;border-radius:2px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media print{.tools,body::before,body::after{display:none}article{break-inside:avoid;animation:none}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+
+:root{--ease:cubic-bezier(.22,1,.36,1)}
+body::before,body::after{filter:none;opacity:.16;background:radial-gradient(closest-side,var(--acc),transparent);width:70vmax;height:70vmax;will-change:transform;animation:drift 24s ease-in-out infinite alternate}
+body::after{background:radial-gradient(closest-side,var(--acc2),transparent);animation-delay:-12s}
+h1{animation-duration:10s}
+article{transition:transform .6s var(--ease),box-shadow .6s var(--ease),border-color .5s var(--ease),opacity .7s var(--ease)}
+article:hover{transform:none;box-shadow:none}article.today{animation:none}
+article.today::before{content:"";position:absolute;inset:-1px;border-radius:inherit;pointer-events:none;box-shadow:0 0 30px color-mix(in srgb,var(--acc2) 45%,transparent);opacity:.2;animation:breathe 4s ease-in-out infinite}
+@keyframes breathe{50%{opacity:1}}
+.chip{transition:transform .5s var(--ease),background-color .5s var(--ease),border-color .5s var(--ease),opacity .5s var(--ease)}
+.chip:hover{transform:none}.chip:active{transform:scale(.985)}
+.chip::before{transition:background-color .45s var(--ease)}.chip span{transition:color .45s var(--ease)}
+@media(hover:hover){article:hover{transform:translateY(-4px);box-shadow:0 16px 40px #0003}.chip:hover{transform:translateX(-5px)}}
+@media(hover:hover){[dir=ltr] .chip:hover{transform:translateX(5px)}}
+.chip.pop{animation:pop .7s var(--ease)}@keyframes pop{35%{transform:scale(1.025)}}
+article.full header::after{animation:fade .6s var(--ease)}@keyframes fade{from{opacity:0;transform:scale(.6)}}
+.day-bar i{transition:width .8s var(--ease)}
+.intro article,.intro .hero,.intro .tools{animation:up .9s var(--ease) both;animation-delay:calc(var(--i,0)*55ms)}
+@keyframes up{from{opacity:0;transform:translate3d(0,18px,0)}}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.5s}
+/* Study-time logging (added feature): per-day entry + animated rank ladder,
+   one rank per hour from 1h (F Granite … EX Diamond; under 1h matte gray).
+   Badges get a moving material gradient, shine sweep, and pulsing glow
+   (faster/brighter per rank); the day card picks up a matching border+glow. */
+.study{display:flex;flex-direction:column;gap:8px;margin-top:12px;padding-top:10px;border-top:1px dashed var(--line)}
+/* Entry row above the badge: small input box on the left, «مطالعه» label opposite it. */
+.study-top{display:flex;align-items:center;justify-content:space-between;gap:8px;direction:ltr}
+/* Rank badge centered at the bottom middle of the day box. */
+.study-badge-row{display:flex;justify-content:center;align-items:center;gap:8px;min-height:28px;text-align:center}
+.study-label{font-size:13px;font-weight:600;color:var(--mute)}
+.study-none{font-size:12px;color:var(--mute);opacity:.75}
+.study-edit{display:inline-flex;align-items:center;gap:6px}
+.study-edit input{width:78px;text-align:center;background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:5px 8px;font-size:14px;font-family:inherit;transition:border-color .3s var(--ease),box-shadow .3s var(--ease)}
+.study-edit input::placeholder{color:var(--mute);opacity:.6}
+.study-edit input:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 25%,transparent)}
+.study-save{border:1px solid var(--acc);background:var(--acc);color:#fff;border-radius:99px;padding:5px 14px;font-size:13px;font-family:inherit;cursor:pointer;transition:transform .3s var(--ease),opacity .3s var(--ease)}
+.study-save:active{transform:scale(.95)}
+.study-clear{border:1px solid var(--line);background:transparent;color:var(--mute);border-radius:50%;width:28px;height:28px;font-size:16px;line-height:1;font-family:inherit;cursor:pointer;transition:color .3s,border-color .3s}
+.study-clear:hover{color:#f87171;border-color:#f87171}
+.study-ok{font-size:12px;color:var(--acc2);animation:fade .5s var(--ease)}
+.study-err{font-size:12px;color:#f87171;text-align:center}
+.study-badge{position:relative;display:inline-block;overflow:hidden;isolation:isolate;border-radius:99px;padding:2px 12px;font-size:13px;font-weight:700;line-height:1.9;white-space:nowrap;transition:background-color .6s var(--ease),color .6s var(--ease),box-shadow .6s var(--ease)}
+/* Rank ladder: none (matte gray, no glow), then F Granite → EX Diamond.
+   Each rank: material gradient + glow, shine sweep and pulse that get
+   faster/brighter as rank rises; EX (diamond) is ice/prismatic with max glow. */
+.study-badge .tier-rank{display:inline-block;font-size:1.18em;font-weight:900;letter-spacing:.06em;line-height:1;padding:1px 7px;border-radius:99px;background:#0000002e;box-shadow:inset 0 0 0 1px #ffffff40;vertical-align:-1px}
+.study-badge.tier-none{background:linear-gradient(135deg,#333842,#4a505c,#333842);color:#c9cedb;opacity:.92}
+:root.light .study-badge.tier-none{background:linear-gradient(135deg,#d3d7df,#c0c5d0,#d3d7df);color:#4b5563}
+.study-badge:not(.tier-none){background-size:220% 100%;animation:tierShine var(--shine,3.2s) ease-in-out infinite alternate,tierPulse var(--shine,3.2s) ease-in-out infinite}
+.study-badge:not(.tier-none)::after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(105deg,transparent 35%,#ffffffb3 50%,transparent 65%);transform:translateX(130%);animation:tierSweep var(--shine,3.2s) ease-in-out infinite;pointer-events:none}
+.study-badge.tier-f{--shine:4s;background-image:linear-gradient(110deg,#33373f,#7a8089 32%,#c9ccd1 50%,#6b7078 68%,#33373f);color:#14171c;box-shadow:0 0 8px #7a80894d}
+.study-badge.tier-e{--shine:3.4s;background-image:linear-gradient(110deg,#6e3410,#b87333 30%,#ffb37a 50%,#b87333 70%,#6e3410);color:#2e1602;box-shadow:0 0 12px #b8733366}
+.study-badge.tier-d{--shine:3s;background-image:linear-gradient(110deg,#232a35,#5b6678 32%,#b9c4d4 50%,#5b6678 68%,#232a35);color:#10161f;box-shadow:0 0 13px #7d8aa066}
+.study-badge.tier-c{--shine:2.6s;background-image:linear-gradient(110deg,#5f6673,#c0c6d1 30%,#ffffff 50%,#aeb6c4 70%,#5f6673);color:#1f232b;box-shadow:0 0 16px #c0c6d177}
+.study-badge.tier-b{--shine:2.2s;background-image:linear-gradient(110deg,#7a4d00,#d4af37 28%,#fff3a6 50%,#f5c542 72%,#7a4d00);color:#38250a;box-shadow:0 0 20px #f5c54288}
+.study-badge.tier-a{--shine:1.9s;background-image:linear-gradient(110deg,#7d94ad,#d7e7f5 30%,#ffffff 50%,#b9d2e8 70%,#7d94ad);color:#14222f;box-shadow:0 0 24px #cfe6ff99}
+.study-badge.tier-s{--shine:1.6s;background-image:linear-gradient(110deg,#0a1740,#1d4ed8 30%,#93c5fd 50%,#2563eb 70%,#0a1740);color:#fff;text-shadow:0 1px 6px #0a1740cc;box-shadow:0 0 28px #2563eb99}
+.study-badge.tier-ss{--shine:1.35s;background-image:linear-gradient(110deg,#022c22,#059669 30%,#a7f3d0 50%,#10b981 70%,#022c22);color:#fff;text-shadow:0 1px 6px #022c22cc;box-shadow:0 0 32px #10b981aa}
+.study-badge.tier-sss{--shine:1.1s;background-image:linear-gradient(110deg,#4c0519,#be123c 28%,#fda4af 50%,#e11d48 72%,#4c0519);color:#fff;text-shadow:0 1px 6px #4c0519cc;box-shadow:0 0 38px #e11d48bb}
+.study-badge.tier-ex{--shine:.85s;background-image:linear-gradient(110deg,#a5f3fc,#e0f2fe 22%,#ffffff 40%,#fbcfe8 58%,#c4b5fd 76%,#a5f3fc);background-size:300% 100%;color:#0f2a3d;text-shadow:0 1px 8px #ffffffcc;box-shadow:0 0 28px #a5f3fccc,0 0 56px #c4b5fd99}
+@keyframes tierShine{from{background-position:0% 0}to{background-position:100% 0}}
+@keyframes tierSweep{0%,55%{transform:translateX(130%)}90%,100%{transform:translateX(-130%)}}
+@keyframes tierPulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.15)}}
+article.tier-none{border-color:color-mix(in srgb,#8b93a7 45%,var(--line))}
+article[class*="tier-"]:not(.tier-none){border-color:color-mix(in srgb,var(--tier) 65%,var(--line));animation:tierGlow var(--shine,3.2s) ease-in-out infinite}
+article.tier-f{--tier:#9aa0a8;--glow:#7a808940;--glow-r:18px;--shine:4s}
+article.tier-e{--tier:#e08a4c;--glow:#b8733352;--glow-r:22px;--shine:3.4s}
+article.tier-d{--tier:#8b98ab;--glow:#7d8aa052;--glow-r:24px;--shine:3s}
+article.tier-c{--tier:#c0c6d1;--glow:#c0c6d15e;--glow-r:26px;--shine:2.6s}
+article.tier-b{--tier:#f5c542;--glow:#f5c5426e;--glow-r:30px;--shine:2.2s}
+article.tier-a{--tier:#d7e7f5;--glow:#cfe6ff73;--glow-r:34px;--shine:1.9s}
+article.tier-s{--tier:#3b82f6;--glow:#2563eb73;--glow-r:38px;--shine:1.6s}
+article.tier-ss{--tier:#10b981;--glow:#10b9817d;--glow-r:42px;--shine:1.35s}
+article.tier-sss{--tier:#f43f5e;--glow:#e11d4885;--glow-r:46px;--shine:1.1s}
+article.tier-ex{--tier:#a5f3fc;--glow:#a5f3fc8c;--glow-r:54px;--shine:.85s}
+@keyframes tierGlow{0%,100%{box-shadow:0 0 calc(var(--glow-r,24px)*.4) var(--glow)}50%{box-shadow:0 0 var(--glow-r,24px) var(--glow)}}
+/* Keep the original intro fade for tiered cards; the glow starts after. */
+.intro article[class*="tier-"]:not(.tier-none){animation:up .9s var(--ease) both;animation-delay:calc(var(--i,0)*55ms)}
+details .study-badge{font-size:12px;padding:0 10px;margin:2px 1px}
+@media print{.study-edit{display:none}}
+</style></head><body><div class="wrap"><div class="hero"><div><h1 id="ttl">برنامه مطالعه</h1><p class="sub" id="sub">امتحانات دی ۱۴۰۵ · هر بخش ۱:۱۵ تا ۱:۳۰</p><p class="sub" id="t"></p><div id="next"></div><p class="warn" id="w"></p></div>
+<div class="ring"><svg width="128" height="128"><circle cx="64" cy="64" r="54"/><circle id="arc" cx="64" cy="64" r="54"/></svg><b id="pc"></b></div></div>
+<nav class="tools" id="tools"></nav>
+<div class="guide" id="guide"><details><summary>✅ قبلاً خوانده شده</summary><p>عربی: کل محدوده<br>فارسی: درس ۳ تا ۹<br>حسابان: یک بخش از فصل ۱</p></details>
+<details><summary>⏰ روز کامل (۶ بخش)</summary><p>۸:۳۰ تا ۹:۵۰<br>۱۰:۰۵ تا ۱۱:۲۵<br>۱۱:۴۰ تا ۱۳:۰۰<br>۱۴:۳۰ تا ۱۵:۵۰<br>۱۶:۰۵ تا ۱۷:۲۵<br>۱۸:۳۰ تا ۱۹:۵۰<br>۲۲:۳۰ خواب<br><small>روز امتحان با باشگاه: ساعت‌ها روی همان روز نوشته شده.</small></p></details>
+<details><summary>🧠 در هر بخش</summary><p>۱۰ دقیقه: درس قبلی را از حفظ بگو<br>۴۵ دقیقه: یادگیری<br>۲۰ دقیقه: کتاب بسته، تمرین<br>بین بخش‌ها ۱۵ دقیقه استراحت</p></details><details><summary>🏆 ساعت مطالعه</summary><p>پایین هر کارت، ساعت مطالعه آن روز را بنویس؛ مثل ۶:۴۵ یا ۶.۷۵. ذخیره می‌شود و هر وقت خواستی می‌توانی عوضش کنی. هر ساعت یک رتبه بالاتر:<br><span class="study-badge tier-none">بدون رتبه · کمتر از ۱ ساعت</span> <span class="study-badge tier-f" dir="ltr">Granite · ۱ تا ۲ ساعت</span> <span class="study-badge tier-e" dir="ltr">Copper · ۲ تا ۳ ساعت</span> <span class="study-badge tier-d" dir="ltr">Iron · ۳ تا ۴ ساعت</span> <span class="study-badge tier-c" dir="ltr">Silver · ۴ تا ۵ ساعت</span> <span class="study-badge tier-b" dir="ltr">Gold · ۵ تا ۶ ساعت</span> <span class="study-badge tier-a" dir="ltr">Platinum · ۶ تا ۷ ساعت</span> <span class="study-badge tier-s" dir="ltr">Sapphire · ۷ تا ۸ ساعت</span> <span class="study-badge tier-ss" dir="ltr">Emerald · ۸ تا ۹ ساعت</span> <span class="study-badge tier-sss" dir="ltr">Ruby · ۹ تا ۱۰ ساعت</span> <span class="study-badge tier-ex" dir="ltr">Diamond · ۱۰ ساعت به بالا</span></p></details></div>
+<h2 id="startH">هر درس را از کی شروع کنی</h2><div class="start" id="st"></div>
+<div id="weeks"></div></div><script>
+const DATA={"ar": {"ex": 7, "start": 6, "t": [["مرور لغت و ترجمه", 0], ["مرور قواعد و نمونه‌سؤال", 0]]}, "fa": {"ex": 9, "start": 6, "t": [["درس ۱", 0], ["درس ۲", 0], ["مرور درس ۱ تا ۳", 7], ["مرور درس ۴ و ۵", 7], ["درس ۱ تا ۵: شعر حفظی، آرایه و دستور", 7], ["مرور درس ۶ و ۷", 8], ["مرور درس ۸ و ۹", 8], ["درس ۶ تا ۹: شعر حفظی، آرایه و دستور", 8], ["نمونه‌سؤال زمان‌دار", 8]]}, "ca": {"ex": 12, "start": 7, "t": [["فصل ۱: تمرین", 0], ["فصل ۲: تناوب و تانژانت", 0], ["فصل ۲: معادلات مثلثاتی", 0], ["فصل ۲: تمرین", 0], ["فصل ۳: حدهای نامتناهی", 0], ["فصل ۳: حد در بی‌نهایت", 0], ["فصل ۳: تمرین", 0], ["نمونه‌سؤال ۱", 10], ["رفع اشکال", 10], ["نمونه‌سؤال ۲", 11], ["مرور فرمول‌ها", 11]]}, "gm": {"ex": 15, "start": 8, "t": [["فصل ۱ درس ۱: ماتریس", 0], ["درس ۱: تمرین", 0], ["فصل ۱ درس ۲: وارون و دترمینان", 0], ["درس ۲: تمرین", 0], ["فصل ۲: نیمه اول تا ص ۴۶", 0], ["فصل ۲: نیمه دوم تا ص ۴۶", 0], ["فصل ۲: تمرین", 0], ["نمونه‌سؤال زمان‌دار", 13], ["رفع اشکال و مرور قضیه‌ها", 14]]}, "ch": {"ex": 19, "start": 11, "t": [["ص ۱ تا ۱۲", 0], ["ص ۱۳ تا ۲۴", 0], ["ص ۲۵ تا ۳۶", 0], ["مسئله‌های فصل ۱", 0], ["ص ۳۷ تا ۴۹", 0], ["ص ۵۰ تا ۶۲", 0], ["مسئله‌های فصل ۲", 0], ["حفظ واکنش‌ها و نکته‌ها", 16], ["نمونه‌سؤال زمان‌دار", 17], ["رفع اشکال", 18], ["مرور فصل ۱", 16], ["مرور فصل ۲", 17], ["نمونه‌سؤال ۲", 18], ["فلش‌کارت‌ها و حفظیات", 18]]}, "re": {"ex": 21, "start": 14, "t": [["درس ۱", 0], ["درس ۲", 0], ["درس ۳", 0], ["درس ۴", 0], ["درس ۵", 0], ["درس ۶", 0], ["مرور درس ۱ تا ۳", 18], ["مرور درس ۴ تا ۶", 19], ["نمونه‌سؤال و آیه‌ها", 20], ["مرور کل درس ۱ تا ۶", 20], ["فلش‌کارت‌ها", 20]]}, "ds": {"ex": 26, "start": 15, "t": [["فصل ۱ درس ۱", 0], ["درس ۱: تمرین", 0], ["فصل ۱ درس ۲", 0], ["درس ۲: تمرین", 0], ["فصل ۱ درس ۳", 0], ["درس ۳: تمرین", 0], ["فصل ۲ تا ص ۴۲", 0], ["فصل ۲: تمرین", 0], ["نمونه‌سؤال ۱", 22], ["رفع اشکال", 23], ["نمونه‌سؤال ۲", 24], ["مرور نکته‌ها", 25], ["مرور فصل ۱", 21], ["مرور فصل ۲", 24], ["تمرین‌های ترکیبی", 25], ["رفع اشکال آخر", 25]]}, "ph": {"ex": 28, "start": 6, "t": [["ص ۱ تا ۱۰", 0], ["ص ۱۱ تا ۲۰", 0], ["ص ۲۱ تا ۳۰", 0], ["ص ۳۱ تا ۴۰", 0], ["ص ۴۱ تا ۵۰", 0], ["ص ۵۱ تا ۶۰", 0], ["ص ۶۱ تا ۶۸", 0], ["ص ۶۹ تا ۷۷ (اگر دبیر گفت)", 0], ["تمرین فصل ۱", 20], ["تمرین فصل ۲", 21], ["تمرین فصل ۳", 24], ["نمونه‌سؤال زمان‌دار", 26], ["رفع اشکال", 27], ["مرور فرمول‌ها", 27], ["نمونه‌سؤال ۲", 27]]}, "en": {"ex": 30, "start": 28, "t": [["درس ۱: واژگان و گرامر", 0], ["درس ۲: واژگان و گرامر", 0], ["درک مطلب هر دو درس", 29], ["نمونه‌سؤال و مرور واژگان", 29]]}};
+const N={ar:'عربی',fa:'فارسی',ca:'حسابان',ph:'فیزیک',ch:'شیمی',gm:'هندسه',ds:'گسسته',re:'دینی',en:'زبان'};
+const W=['شنبه','یک‌شنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنج‌شنبه','جمعه'],K='dey1405v5';
+const f=n=>n.toLocaleString('fa-IR'),$=i=>document.getElementById(i);
+let s={};try{s=JSON.parse(localStorage.getItem(K))||{}}catch(e){}
+
+/* Language: Persian (RTL, default) <-> English (LTR), saved in localStorage.
+   Switching only re-renders text; ticks, study times and theme are untouched. */
+let LANG='fa';try{if(localStorage.getItem('lang')==='en')LANG='en'}catch(e){}
+const L=()=>LANG==='en';
+const N_EN={ar:'Arabic',fa:'Persian',ca:'Calculus',ph:'Physics',ch:'Chemistry',gm:'Geometry',ds:'Discrete Math',re:'Religious Studies',en:'English'};
+const W_EN=['Saturday','Sunday','Monday','Tuesday','Wednesday','Thursday','Friday'];
+const TASK_EN={'ar-pre':'Whole scope','fa-pre':'Lessons 3 to 9','ca-pre':'Chapter 1: functions',
+'ar-0':'Review vocabulary and translation','ar-1':'Review grammar and sample questions',
+'fa-0':'Lesson 1','fa-1':'Lesson 2','fa-2':'Review Lessons 1 to 3','fa-3':'Review Lessons 4 and 5',
+'fa-4':'Lessons 1 to 5: memorized poetry, literary devices and grammar','fa-5':'Review Lessons 6 and 7',
+'fa-6':'Review Lessons 8 and 9','fa-7':'Lessons 6 to 9: memorized poetry, literary devices and grammar',
+'fa-8':'Timed sample questions',
+'ca-0':'Chapter 1: practice','ca-1':'Chapter 2: periodicity and tangent','ca-2':'Chapter 2: trigonometric equations',
+'ca-3':'Chapter 2: practice','ca-4':'Chapter 3: infinite limits','ca-5':'Chapter 3: limits at infinity',
+'ca-6':'Chapter 3: practice','ca-7':'Sample questions 1','ca-8':'Clear up mistakes','ca-9':'Sample questions 2',
+'ca-10':'Review formulas',
+'gm-0':'Chapter 1, Lesson 1: matrices','gm-1':'Lesson 1: practice','gm-2':'Chapter 1, Lesson 2: inverse and determinant',
+'gm-3':'Lesson 2: practice','gm-4':'Chapter 2: first half, to p. 46','gm-5':'Chapter 2: second half, to p. 46',
+'gm-6':'Chapter 2: practice','gm-7':'Timed sample questions','gm-8':'Clear up mistakes and review theorems',
+'ch-0':'pp. 1 to 12','ch-1':'pp. 13 to 24','ch-2':'pp. 25 to 36','ch-3':'Chapter 1 problems',
+'ch-4':'pp. 37 to 49','ch-5':'pp. 50 to 62','ch-6':'Chapter 2 problems','ch-7':'Memorize reactions and key points',
+'ch-8':'Timed sample questions','ch-9':'Clear up mistakes','ch-10':'Review Chapter 1','ch-11':'Review Chapter 2',
+'ch-12':'Sample questions 2','ch-13':'Flashcards and memorization'};
+
+Object.assign(TASK_EN,{
+'re-0':'Lesson 1','re-1':'Lesson 2','re-2':'Lesson 3','re-3':'Lesson 4','re-4':'Lesson 5','re-5':'Lesson 6',
+'re-6':'Review Lessons 1 to 3','re-7':'Review Lessons 4 to 6','re-8':'Sample questions and verses',
+'re-9':'Review all of Lessons 1 to 6','re-10':'Flashcards',
+'ds-0':'Chapter 1, Lesson 1','ds-1':'Lesson 1: practice','ds-2':'Chapter 1, Lesson 2','ds-3':'Lesson 2: practice',
+'ds-4':'Chapter 1, Lesson 3','ds-5':'Lesson 3: practice','ds-6':'Chapter 2, to p. 42','ds-7':'Chapter 2: practice',
+'ds-8':'Sample questions 1','ds-9':'Clear up mistakes','ds-10':'Sample questions 2','ds-11':'Review key points',
+'ds-12':'Review Chapter 1','ds-13':'Review Chapter 2','ds-14':'Mixed practice','ds-15':'Final clear-up',
+'ph-0':'pp. 1 to 10','ph-1':'pp. 11 to 20','ph-2':'pp. 21 to 30','ph-3':'pp. 31 to 40','ph-4':'pp. 41 to 50',
+'ph-5':'pp. 51 to 60','ph-6':'pp. 61 to 68','ph-7':'pp. 69 to 77 (if the teacher said so)',
+'ph-8':'Chapter 1 practice','ph-9':'Chapter 2 practice','ph-10':'Chapter 3 practice',
+'ph-11':'Timed sample questions','ph-12':'Clear up mistakes','ph-13':'Review formulas','ph-14':'Sample questions 2',
+'en-0':'Lesson 1: vocabulary and grammar','en-1':'Lesson 2: vocabulary and grammar',
+'en-2':'Reading comprehension, both lessons','en-3':'Sample questions and vocabulary review'});
+const num=n=>L()?String(n):f(n);
+const pct=n=>L()?n+'%':f(n)+'٪';
+const subj=k=>L()?N_EN[k]:N[k];
+const dateLabel=d=>L()?d+' Dey':f(d)+' دی';
+const taskText=t=>L()?(TASK_EN[t.k]||t.x):t.x;
+const blocksLabel=n=>num(n)+(L()?(n===1?' block':' blocks'):' بخش');
+const progressText=(n,total)=>L()?n+' of '+total+' blocks done':f(n)+' از '+f(total)+' بخش انجام شده';
+
+function rankGuide(){
+ const rows=[['none',''],['f','Granite'],['e','Copper'],['d','Iron'],['c','Silver'],
+  ['b','Gold'],['a','Platinum'],['s','Sapphire'],['ss','Emerald'],['sss','Ruby'],['ex','Diamond']];
+ const faH=['بدون رتبه · کمتر از ۱ ساعت','۱ تا ۲ ساعت','۲ تا ۳ ساعت','۳ تا ۴ ساعت','۴ تا ۵ ساعت','۵ تا ۶ ساعت',
+  '۶ تا ۷ ساعت','۷ تا ۸ ساعت','۸ تا ۹ ساعت','۹ تا ۱۰ ساعت','۱۰ ساعت به بالا'];
+ const enH=['No rank · under 1 hour','1 to 2 hours','2 to 3 hours','3 to 4 hours','4 to 5 hours','5 to 6 hours',
+  '6 to 7 hours','7 to 8 hours','8 to 9 hours','9 to 10 hours','10+ hours'];
+ return rows.map((r,i)=>'<span class="study-badge tier-'+r[0]+'"'+(r[1]||L()?' dir="ltr"':'')+'>'
+  +(r[1]?r[1]+' · ':'')+(L()?enH[i]:faH[i])+'</span>').join(' ')}
+function guideHTML(){
+ if(L())return '<details><summary>✅ Already studied</summary><p>Arabic: whole scope<br>Persian: Lessons 3 to 9<br>Calculus: one block from Chapter 1</p></details>'
+ +'<details><summary>⏰ Full day (6 blocks)</summary><p>8:30 to 9:50<br>10:05 to 11:25<br>11:40 to 13:00<br>14:30 to 15:50<br>16:05 to 17:25<br>18:30 to 19:50<br>22:30 sleep<br><small>Exam day with gym: the times are written on that day.</small></p></details>'
+ +'<details><summary>🧠 In each block</summary><p>10 minutes: recite the previous lesson from memory<br>45 minutes: learning<br>20 minutes: book closed, practice<br>15 minutes break between blocks</p></details>'
+ +'<details><summary>🏆 Study time</summary><p>On each card, write that day\'s study time in the small box above the badge, like 6:45 or 6.75. It is saved, and you can change it anytime. Each hour is one rank higher:<br>'+rankGuide()+'</p></details>';
+ return '<details><summary>✅ قبلاً خوانده شده</summary><p>عربی: کل محدوده<br>فارسی: درس ۳ تا ۹<br>حسابان: یک بخش از فصل ۱</p></details>'
+ +'<details><summary>⏰ روز کامل (۶ بخش)</summary><p>۸:۳۰ تا ۹:۵۰<br>۱۰:۰۵ تا ۱۱:۲۵<br>۱۱:۴۰ تا ۱۳:۰۰<br>۱۴:۳۰ تا ۱۵:۵۰<br>۱۶:۰۵ تا ۱۷:۲۵<br>۱۸:۳۰ تا ۱۹:۵۰<br>۲۲:۳۰ خواب<br><small>روز امتحان با باشگاه: ساعت‌ها روی همان روز نوشته شده.</small></p></details>'
+ +'<details><summary>🧠 در هر بخش</summary><p>۱۰ دقیقه: درس قبلی را از حفظ بگو<br>۴۵ دقیقه: یادگیری<br>۲۰ دقیقه: کتاب بسته، تمرین<br>بین بخش‌ها ۱۵ دقیقه استراحت</p></details>'
+ +'<details><summary>🏆 ساعت مطالعه</summary><p>در هر کارت، ساعت مطالعه آن روز را در کادر کوچک بالای نشان بنویس؛ مثل ۶:۴۵ یا ۶.۷۵. ذخیره می‌شود و هر وقت خواستی می‌توانی عوضش کنی. هر ساعت یک رتبه بالاتر:<br>'+rankGuide()+'</p></details>'}
+function renderStatic(){
+ document.documentElement.lang=L()?'en':'fa';
+ document.documentElement.dir=L()?'ltr':'rtl';
+ document.title=L()?'Study Plan — Dey 1405':'برنامه مطالعه دی ۱۴۰۵';
+ $('ttl').textContent=L()?'Study Plan':'برنامه مطالعه';
+ $('sub').textContent=L()?'Dey 1405 exams · each block 1:15 to 1:30':'امتحانات دی ۱۴۰۵ · هر بخش ۱:۱۵ تا ۱:۳۰';
+ $('startH').textContent=L()?'When to start each subject':'هر درس را از کی شروع کنی';
+ const open=[...document.querySelectorAll('#guide details')].map(d=>d.open);
+ $('guide').innerHTML=guideHTML();
+ document.querySelectorAll('#guide details').forEach((d,i)=>{if(open[i])d.open=true})}
+/*study-start*/
+// Study-time logging: each day card takes the day's total study time, saved
+// in localStorage (inside s._study, minutes per day) with the ticks/theme.
+// Friendly input: 6:45, 6.75, 6, 6h45, «۶ ساعت و ۴۵ دقیقه» — Persian/Arabic
+// digits included. Returns minutes, null for empty (clear), undefined invalid.
+function parseStudy(raw){
+ const s2=raw.replace(/[۰-۹]/g,c=>String("۰۱۲۳۴۵۶۷۸۹".indexOf(c)))
+  .replace(/[٠-٩]/g,c=>String("٠١٢٣٤٥٦٧٨٩".indexOf(c)))
+  .replace(/[٫,]/g,".").trim();
+ if(!s2)return null;
+ let minutes;
+ const fa=s2.match(/(?:(\d+(?:\.\d+)?)\s*ساعت)?\s*(?:و\s*)?(?:(\d+)\s*دقیقه)?/);
+ if((s2.includes("ساعت")||s2.includes("دقیقه"))&&fa&&(fa[1]||fa[2])){
+  minutes=Math.round(parseFloat(fa[1]||"0")*60)+parseInt(fa[2]||"0",10);
+ }else{
+  const colon=s2.match(/^(\d{1,2}):(\d{1,2})$/);
+  const hm=s2.match(/^(\d+(?:\.\d+)?)\s*h(?:\s*(\d{1,2})\s*m?)?$/i);
+  const onlyM=s2.match(/^(\d+)\s*m$/i);
+  const plain=s2.match(/^\d+(?:\.\d+)?$/);
+  if(colon){const mm=parseInt(colon[2]||"0",10);if(mm>=60)return undefined;
+   minutes=parseInt(colon[1]||"0",10)*60+mm;}
+  else if(hm)minutes=Math.round(parseFloat(hm[1]||"0")*60)+parseInt(hm[2]||"0",10);
+  else if(onlyM)minutes=parseInt(onlyM[1]||"0",10);
+  else if(plain)minutes=Math.round(parseFloat(s2)*60);
+ }
+ if(minutes===undefined||minutes<0||minutes>960)return undefined;
+ return minutes}
+// Rank ladder by hours studied that day, one rank per hour from 1h:
+// under 1h no rank (matte gray); F Granite 1h, E Copper 2h, D Iron 3h,
+// C Silver 4h, B Gold 5h, A Platinum 6h, S Sapphire 7h, SS Emerald 8h,
+// SSS Ruby 9h, EX Diamond 10h+. Glow/shimmer strengthen per rank.
+const tierOf=m=>m<60?"none":m<120?"f":m<180?"e":m<240?"d":m<300?"c":m<360?"b":m<420?"a":m<480?"s":m<540?"ss":m<600?"sss":"ex";
+const TIER_RANK={none:"",f:"F",e:"E",d:"D",c:"C",b:"B",a:"A",s:"S",ss:"SS",sss:"SSS",ex:"EX"};
+const TIER_LABEL={none:"بدون رتبه",f:"Granite",e:"Copper",d:"Iron",c:"Silver",b:"Gold",a:"Platinum",s:"Sapphire",ss:"Emerald",sss:"Ruby",ex:"Diamond"};
+const faDigits=x=>x.replace(/\d/g,c=>"۰۱۲۳۴۵۶۷۸۹"[Number(c)]);
+const formatStudy=m=>{const x=Math.floor(m/60)+":"+String(m%60).padStart(2,"0");return L()?x:faDigits(x)};
+const tierLabel=tier=>tier==="none"?(L()?"No rank":"بدون رتبه"):TIER_LABEL[tier];
+if(!s._study||typeof s._study!=="object")s._study={};
+const studyDrafts={},studyErrors={},studySuppress=new Set();
+let studySavedDay=null,studySavedTimer=null;
+const savedStudy=d=>s._study[d]||0;
+const studyTierClass=d=>savedStudy(d)?" tier-"+tierOf(savedStudy(d)):"";
+const escAttr=x=>x.replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;");
+function studyBtns(d){
+ const draft=studyDrafts[d],saved=savedStudy(d);
+ const parsed=draft===undefined?null:parseStudy(draft);
+ const dirty=draft!==undefined&&(parsed===undefined||(parsed||null)!==(saved||null));
+ if(dirty)return '<button type="button" class="study-save">'+(L()?"Save":"ذخیره")+'</button>';
+ if(saved)return '<button type="button" class="study-clear" aria-label="'
+  +(L()?"Clear study time for "+d+" Dey":"پاک کردن ساعت مطالعه "+f(d)+" دی")+'">×</button>';
+ return ""}
+function studyHTML(d){
+ const saved=savedStudy(d),tier=saved?tierOf(saved):null;
+ const badge=saved?'<span class="study-badge tier-'+tier+'"'+(tier==="none"&&!L()?"":' dir="ltr"')+'>'
+  +formatStudy(saved)+" · "+tierLabel(tier)+"</span>"
+  :'<span class="study-none">'+(L()?"Not logged":"ثبت نشده")+'</span>';
+ const val=studyDrafts[d]!==undefined?studyDrafts[d]:(saved?formatStudy(saved):"");
+ const err=studyErrors[d]?'<span class="study-err" role="alert">'+studyErrors[d]+"</span>":"";
+ const ok=studySavedDay===d?'<span class="study-ok">'+(L()?"✓ Saved":"✓ ذخیره شد")+"</span>":"";
+ // Entry row on top (input box left, opposite the مطالعه/Study label);
+ // rank badge centered at the bottom middle of the day box.
+ return '<div class="study" data-study="'+d+'"><div class="study-top">'
+  +'<span class="study-edit"><input class="study-input" type="text" inputMode="decimal"'
+  +' autoComplete="off" aria-label="'+(L()?"Study time for "+d+" Dey":"ساعت مطالعه "+f(d)+" دی")
+  +'" placeholder="'+(L()?"ST":"س م")+'" value="'+escAttr(val)
+  +'"><span class="study-btns">'+studyBtns(d)+"</span></span>"
+  +'<span class="study-label">⏱ '+(L()?"Study":"مطالعه")+"</span></div>"
+  +err+'<div class="study-badge-row">'+badge+ok+"</div></div>"}
+function updateStudyUI(d){
+ const a=document.querySelector('article[data-d="'+d+'"]');if(!a)return;
+ a.classList.remove("tier-none","tier-f","tier-e","tier-d","tier-c","tier-b","tier-a","tier-s","tier-ss","tier-sss","tier-ex");
+ if(savedStudy(d))a.classList.add("tier-"+tierOf(savedStudy(d)));
+ const el=a.querySelector(".study");if(el)el.outerHTML=studyHTML(d)}
+function commitStudy(d,minutes){
+ if(minutes)s._study[d]=minutes;else delete s._study[d];
+ try{localStorage.setItem(K,JSON.stringify(s))}catch(x){}
+ delete studyDrafts[d];delete studyErrors[d];studySavedDay=d;
+ clearTimeout(studySavedTimer);
+ studySavedTimer=setTimeout(()=>{if(studySavedDay===d){studySavedDay=null;updateStudyUI(d)}},2000);
+ updateStudyUI(d)}
+function submitStudy(d){
+ const draft=studyDrafts[d];if(draft===undefined)return;
+ const saved=savedStudy(d);
+ const minutes=parseStudy(draft);
+ if(minutes!==undefined&&(minutes||null)===(saved||null)){delete studyDrafts[d];updateStudyUI(d);return}
+ if(minutes===undefined){studyErrors[d]=L()?"Write it like 6:45 or 6.75 (between 0 and 16 hours).":"مثل ۶:۴۵ یا ۶.۷۵ بنویس (بین ۰ تا ۱۶ ساعت).";updateStudyUI(d);return}
+ commitStudy(d,minutes===0?null:minutes)}
+const studyDayOf=e=>{const el=e.target.closest&&e.target.closest(".study");
+ return el?Number(el.dataset.study):null};
+document.addEventListener("input",e=>{
+ if(!e.target.classList||!e.target.classList.contains("study-input"))return;
+ const d=studyDayOf(e);if(d===null)return;
+ studyDrafts[d]=e.target.value;delete studyErrors[d];
+ const wrap=e.target.closest(".study"),btns=wrap.querySelector(".study-btns");
+ if(btns)btns.innerHTML=studyBtns(d);
+ const err=wrap.querySelector(".study-err");if(err)err.remove()});
+document.addEventListener("keydown",e=>{
+ if(!e.target.classList||!e.target.classList.contains("study-input"))return;
+ const d=studyDayOf(e);if(d===null)return;
+ if(e.key==="Enter"){submitStudy(d);studySuppress.add(d);e.target.blur()}
+ else if(e.key==="Escape"){studySuppress.add(d);e.target.blur()}});
+document.addEventListener("focusout",e=>{
+ if(!e.target.classList||!e.target.classList.contains("study-input"))return;
+ const d=studyDayOf(e);if(d===null)return;
+ if(studySuppress.delete(d)){delete studyDrafts[d];updateStudyUI(d);return}
+ submitStudy(d)});
+// Keep focus in the input when tapping save/clear, like the online version,
+// so blur-submit doesn't fire first.
+document.addEventListener("pointerdown",e=>{
+ if(e.target.closest&&e.target.closest(".study-save,.study-clear"))e.preventDefault()});
+document.addEventListener("click",e=>{
+ const save=e.target.closest&&e.target.closest(".study-save");
+ const clear=e.target.closest&&e.target.closest(".study-clear");
+ if(save){const d=studyDayOf(e);if(d!==null)submitStudy(d)}
+ else if(clear){const d=studyDayOf(e);if(d!==null)commitStudy(d,null)}});
+/*study-end*/
+
+['ar-pre','fa-pre','ca-pre'].forEach(k=>{if(!(k in s))s[k]=5});
+function todayNum(){const p=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tehran',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date()).split('-').map(Number);return 5+Math.round((Date.UTC(p[0],p[1]-1,p[2])-Date.UTC(2026,11,26))/864e5)}
+const T=[{k:'ar-pre',sub:'ar',x:'کل محدوده'},{k:'fa-pre',sub:'fa',x:'درس ۳ تا ۹'},{k:'ca-pre',sub:'ca',x:'فصل ۱: تابع'}];
+for(const [sub,v] of Object.entries(DATA))v.t.forEach(([x,min],i)=>T.push({k:sub+'-'+i,sub,x,min}));
+const GYM=[7,9,12,15,19,21,26,28];
+const cap=d=>GYM.includes(d)?4:d<9?5:6;
+['ar-pre','fa-pre','ca-pre'].forEach(k=>{if(s[k])s[k]=5});
+function build(today){
+ const day={};for(let d=5;d<=30;d++)day[d]=[];
+ T.forEach(t=>{if(s[t.k]&&s[t.k]<today)day[s[t.k]].push(t)});
+ let left=T.filter(t=>!s[t.k]||s[t.k]>=today);
+ for(let d=Math.max(today,6);d<30;d++){
+  const out=day[d],cnt={};
+  const add=t=>{out.push(t);cnt[t.sub]=(cnt[t.sub]||0)+1;left.splice(left.indexOf(t),1)};
+  if(d===today)left.filter(t=>s[t.k]===today).forEach(add);
+  const subs=Object.keys(DATA).filter(k=>DATA[k].ex>d&&d>=DATA[k].start).sort((a,b)=>DATA[a].ex-DATA[b].ex);
+  const rest=k=>left.filter(t=>t.sub===k),next=k=>rest(k).find(t=>(t.min||0)<=d);
+  const take=(k,n)=>{while(n-->0&&out.length<cap(d)){const t=next(k);if(!t)break;add(t)}};
+  subs.filter(k=>DATA[k].ex===d+1).forEach(k=>take(k,cap(d)));
+  subs.forEach(k=>{const q=Math.ceil((rest(k).length+(cnt[k]||0))/(DATA[k].ex-d));take(k,Math.min(q,4)-(cnt[k]||0))});
+  while(out.length<cap(d)){
+   const c=subs.filter(k=>next(k)&&(cnt[k]||0)<(k==='ph'&&d<20?1:3)).map(k=>[k,rest(k).length/(DATA[k].ex-d)/(1+(cnt[k]||0))]).sort((a,b)=>b[1]-a[1])[0];
+   if(!c||(out.length>=4&&c[1]<.2))break;take(c[0],1)}
+ }
+ return {day,left}}
+let layout='';
+const sig=day=>JSON.stringify(Object.values(day).map(a=>a.map(t=>t.k)));
+function update(){
+ const {day}=build(todayNum());if(sig(day)!==layout){(document.startViewTransition&&!matchMedia('(prefers-reduced-motion:reduce)').matches)?document.startViewTransition(paint):paint();return}
+ document.querySelectorAll('.chip').forEach(c=>{const on=!!s[c.dataset.k];c.classList.toggle('on',on);c.setAttribute('aria-pressed',on)});
+ document.querySelectorAll('article').forEach(a=>{const all=a.querySelectorAll('.chip').length;if(!all)return;const n=a.querySelectorAll('.chip.on').length;a.classList.toggle('full',n===all);a.querySelector('.day-bar i').style.width=n/all*100+'%'});
+ stats()}
+function stats(){const n=T.filter(t=>s[t.k]).length;$('arc').style.strokeDashoffset=339.3*(1-n/T.length);$('pc').textContent=pct(Math.round(n/T.length*100));$('t').textContent=progressText(n,T.length)}
+function paint(){
+ const today=todayNum(),{day,left}=build(today),names=['اول','دوم','سوم','چهارم'],wk=['','','',''];
+ for(let d=5;d<=30;d++){
+  const ex=Object.keys(DATA).find(k=>DATA[k].ex===d);
+  const chips=day[d].map(t=>`<button class="chip ${t.sub}${s[t.k]?' on':''}" data-k="${t.k}" aria-pressed="${!!s[t.k]}"><b>${subj(t.sub)}</b><span>${taskText(t)}</span></button>`).join('');
+  wk[Math.floor((d-5)/7)]+=`<article data-d="${d}" class="${ex?'has ':''}${d===today?'today':''}${studyTierClass(d)}"><header><strong>${L()?W_EN[(d-5)%7]:W[(d-5)%7]}</strong><span>${dateLabel(d)}</span><em>${day[d].length?blocksLabel(day[d].length):''}</em></header>${ex?`<div class="exam">${L()?'Exam: '+subj(ex)+' · 8 to 10':'امتحان '+N[ex]+' · ۸ تا ۱۰'}</div>`:''}${GYM.includes(d)?(L()?'<div class="rest">🏋️ After the exam: gym 10:15 to 12:45<br>Blocks: 13:30 · 15:05 · 16:40 · 18:30</div>':'<div class="rest">🏋️ بعد از امتحان: باشگاه ۱۰:۱۵ تا ۱۲:۴۵<br>بخش‌ها: ۱۳:۳۰ · ۱۵:۰۵ · ۱۶:۴۰ · ۱۸:۳۰</div>'):''}${d===30?(L()?'<div class="rest">All done! Rest well 🌷</div>':'<div class="rest">تمام شد! خوب استراحت کن 🌷</div>'):''}<div class="chips">${chips}</div>${studyHTML(d)}</article>`}
+ $('weeks').innerHTML=wk.map((w,i)=>`<h2>${L()?'Week '+(i+1):'هفته '+names[i]}</h2><div class="grid">${w}</div>`).join('');
+ $('st').innerHTML=Object.keys(DATA).map(k=>{let a=30;for(let d=6;d<30;d++)if(day[d].some(t=>t.sub===k&&!t.k.endsWith('pre'))){a=d;break}return `<span><b>${subj(k)}</b>: ${a<30?dateLabel(a):(L()?'done':'تمام')} · ${L()?'exam '+DATA[k].ex:'امتحان '+f(DATA[k].ex)}</span>`}).join('');
+ const miss=left.filter(t=>!s[t.k]);$('w').textContent=miss.length?(L()?miss.length+" blocks didn't fit in the plan":f(miss.length)+' بخش در برنامه جا نشد'):'';
+ const n=T.filter(t=>s[t.k]).length;requestAnimationFrame(()=>requestAnimationFrame(()=>$('arc').style.strokeDashoffset=339.3*(1-n/T.length)));$('pc').textContent=pct(Math.round(n/T.length*100));
+ const nx=Object.keys(DATA).find(k=>DATA[k].ex>today);$('next').textContent=nx?(L()?'Next exam: '+subj(nx)+' · '+(DATA[nx].ex-today===1?'tomorrow':'in '+(DATA[nx].ex-today)+' days'):'امتحان بعدی: '+N[nx]+' · '+(DATA[nx].ex-today===1?'فردا':f(DATA[nx].ex-today)+' روز دیگر')):(L()?'Exams are over 🎉':'امتحان‌ها تمام شد 🎉');
+ decorate();$('t').textContent=progressText(n,T.length);
+ layout=sig(day);last=today}
+let last;
+document.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const k=b.dataset.k;s._p=s._p||{};if(s[k]){s._p[k]=s[k];s[k]=0}else s[k]=k.endsWith('-pre')?5:(s._p[k]||Math.min(todayNum(),30));const on=!!s[k],r=b.getBoundingClientRect();try{localStorage.setItem(K,JSON.stringify(s))}catch(x){}update();
+ const c=document.querySelector('.chip[data-k="'+k+'"]');if(c&&on){c.classList.add('pop');burst(r,c.closest('article').classList.contains('full')?70:12)}});
+let filter='';
+function decorate(){
+ document.querySelectorAll('article').forEach((a,i)=>{a.style.setProperty('--i',Math.min(i,12));const all=a.querySelectorAll('.chip'),on=a.querySelectorAll('.chip.on').length;if(!all.length)return;
+  a.classList.toggle('full',on===all.length);const d=document.createElement('div');d.className='day-bar';d.innerHTML='<i style="width:'+on/all.length*100+'%"></i>';a.querySelector('header').after(d)});
+ document.querySelectorAll('.chip').forEach(c=>c.classList.toggle('dim',!!filter&&!c.classList.contains(filter)))}
+function renderTools(){$('tools').innerHTML='<button data-a="today">'+(L()?'Today':'امروز')+'</button>'
+ +'<button data-a="theme">'+(L()?'◐ Light / Dark':'◐ روشن / تیره')+'</button>'
+ +'<button data-a="lang" aria-label="Language / زبان">EN / فارسی</button>'
+ +'<button data-f=""'+(filter?'':' class="sel"')+'>'+(L()?'All':'همه')+'</button>'
+ +Object.keys(N).map(k=>'<button data-f="'+k+'"'+(filter===k?' class="sel"':'')+'>'+subj(k)+'</button>').join('')}
+renderStatic();renderTools();
+$('tools').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.a==='today'){const a=document.querySelector('article.today');if(a)a.scrollIntoView({block:'center'})}
+ else if(b.dataset.a==='theme'){const l=document.documentElement.classList.toggle('light');try{localStorage.setItem('theme',l?'light':'')}catch(x){}}
+ else if(b.dataset.a==='lang'){LANG=L()?'fa':'en';try{localStorage.setItem('lang',LANG)}catch(x){}renderStatic();renderTools();paint()}
+ else{filter=b.dataset.f;document.querySelectorAll('[data-f]').forEach(x=>x.classList.toggle('sel',x===b));document.querySelectorAll('.chip').forEach(c=>c.classList.toggle('dim',!!filter&&!c.classList.contains(filter)))}};
+try{if(localStorage.getItem('theme')==='light')document.documentElement.classList.add('light')}catch(x){}
+function burst(r,n){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+ for(let i=0;i<n;i++){const e=document.createElement('i');e.className='bit';e.style.cssText='left:'+(r.right-20)+'px;top:'+(r.top+r.height/2)+'px;background:hsl('+Math.random()*360+' 80% 65%)';document.body.append(e);
+  const x=(Math.random()-.5)*(n>20?520:160),y=-Math.random()*(n>20?260:80)-20;
+  e.animate([{transform:'translate3d(0,0,0)',opacity:1},{transform:`translate3d(${x*.8}px,${y}px,0) rotate(160deg)`,opacity:1,offset:.45},{transform:`translate3d(${x*1.15}px,${y+170}px,0) rotate(360deg)`,opacity:0}],{duration:1300+Math.random()*600,easing:'cubic-bezier(.3,.6,.4,1)'}).onfinish=()=>e.remove()}}
+document.body.classList.add('intro');setTimeout(()=>document.body.classList.remove('intro'),1600);
+paint();setInterval(()=>{if(todayNum()!==last)paint()},60000);
+</script></body></html>
