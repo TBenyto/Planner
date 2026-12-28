@@ -171,6 +171,18 @@ const N={ar:'عربی',fa:'فارسی',ca:'حسابان',ph:'فیزیک',ch:'ش�
 const W=['شنبه','یک‌شنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنج‌شنبه','جمعه'],K='dey1405v5';
 const f=n=>n.toLocaleString('fa-IR'),$=i=>document.getElementById(i);
 let s={};try{s=JSON.parse(localStorage.getItem(K))||{}}catch(e){}
+/* One-time seed (2026-12-28): sync this copy's data with the Space version
+   (8 of 94 done). Runs once per browser, overwriting the stale local state;
+   later ticks/study times are never overwritten unless SEED_V changes. */
+const SEED_V='2026-12-28-space-8of94';
+try{if(localStorage.getItem(K+'_seed')!==SEED_V){
+ s={'ar-pre':5,'fa-pre':5,'ca-pre':5,'ar-0':6,'ar-1':6,'fa-0':6,'fa-1':6,'ph-0':6,
+    _study:{5:405,6:470},
+    _p:{'fa-2':7,'fa-3':7,'fa-4':7,'fa-5':7,'ca-0':7,'gm-0':6,'ph-0':6,'ph-1':7}};
+ localStorage.setItem(K,JSON.stringify(s));
+ localStorage.setItem(K+'_seed',SEED_V);
+ localStorage.setItem('lang','fa');localStorage.setItem('theme','');
+}}catch(e){}
 
 /* Language: Persian (RTL, default) <-> English (LTR), saved in localStorage.
    Switching only re-renders text; ticks, study times and theme are untouched. */
