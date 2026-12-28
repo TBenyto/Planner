@@ -519,7 +519,7 @@ function persistLocal(){try{localStorage.setItem(K,JSON.stringify(s));
  localStorage.setItem('lang',LANG);
  localStorage.setItem('theme',document.documentElement.classList.contains('light')?'light':'')}catch(e){}}
 function markChanged(){localUpd=Date.now();persistLocal();schedulePush()}
-function schedulePush(){if(!getToken()){setSyncState('off');return}
+function schedulePush(){if(!getToken()){setSyncState(syncState==='need'?'need':'off');return}
  clearTimeout(syncTimer);syncTimer=setTimeout(pushSync,1500)}
 const b64enc=str=>{const bytes=new TextEncoder().encode(str);let bin='';
  for(let i=0;i<bytes.length;i+=8192)bin+=String.fromCharCode.apply(null,bytes.subarray(i,i+8192));
@@ -543,8 +543,8 @@ async function pullSync(){if(pulling||pushing)return;pulling=true;
  if(getToken()&&syncState!=='err')setSyncState('syncing');
  try{const rem=await fetchRemote();
   if(rem&&rem.data&&Number(rem.data.updatedAt)>localUpd)applyRemote(rem.data);
-  setSyncState(getToken()?'ok':'off')}
- catch(e){setSyncState('err')}
+  setSyncState(getToken()?'ok':(syncState==='need'?'need':'off'))}
+ catch(e){setSyncState(getToken()?'err':(syncState==='need'?'need':'off'))}
  finally{pulling=false;updateSyncBtn()}}
 async function putState(sha){const body={message:'Planner sync',branch:'main',
   content:b64enc(JSON.stringify(snapshot(),null,1))};
@@ -572,6 +572,7 @@ function syncStatusText(){const t=syncWhen?new Date(syncWhen).toLocaleTimeString
  if(syncState==='syncing')return L()?'Syncing…':'در حال همگام‌سازی…';
  if(syncState==='ok')return (L()?'Synced':'همگام شد')+(t?' · '+t:'');
  if(syncState==='err')return L()?'Sync error — working offline, will retry':'خطای همگام‌سازی — آفلاین ادامه می‌دهد و دوباره تلاش می‌کند';
+ if(syncState==='need')return L()?'Enter your token to connect sync':'برای اتصال همگام‌سازی توکن را وارد کن';
  return L()?'Not connected — ticks stay on this device only':'متصل نیست — تیک‌ها فقط روی همین دستگاه می‌مانند'}
 function setSyncState(st){syncState=st;if(st==='ok')syncWhen=Date.now();updateSyncBtn()}
 function updateSyncBtn(){const b=$('syncBtn');if(!b)return;
@@ -614,8 +615,8 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSyncPanel()});
 $('syncClose').onclick=closeSyncPanel;
 $('syncConnect').onclick=()=>{const v=$('syncToken').value.trim();
  if(v){try{localStorage.setItem(K+'_token',v)}catch(e){}$('syncToken').value=''}
- renderSyncPanel();if(getToken())pushSync();else setSyncState('off')};
-$('syncNow').onclick=()=>{if(getToken())pushSync();else pullSync()};
+ renderSyncPanel();if(getToken())pushSync();else{setSyncState('need');$('syncToken').focus()}};
+$('syncNow').onclick=()=>{if(getToken())pushSync();else{setSyncState('need');$('syncToken').focus()}};
 $('syncDisconnect').onclick=()=>{try{localStorage.removeItem(K+'_token')}catch(e){}
  $('syncToken').value='';setSyncState('off');renderSyncPanel()};
 window.__syncReady=true;
