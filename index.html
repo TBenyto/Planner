@@ -159,6 +159,31 @@ details .study-badge{font-size:12px;padding:0 10px;margin:2px 1px}
 .study-badge.mini{font-size:11px;padding:0 10px;margin:0}
 .ach-empty{color:var(--mute);margin-top:8px}
 @media print{.study-edit{display:none}}
+
+/* Cross-device sync (GitHub state.json): button dot + token panel. */
+.sync-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#8b93a7;vertical-align:middle;transition:background .4s var(--ease)}
+.sync-dot.ok{background:var(--acc2);box-shadow:0 0 8px var(--acc2)}
+.sync-dot.syncing{background:#f5c542;box-shadow:0 0 8px #f5c542;animation:syncPulse 1s ease-in-out infinite}
+.sync-dot.err{background:#f87171;box-shadow:0 0 8px #f87171}
+@keyframes syncPulse{50%{opacity:.35}}
+#syncOverlay{position:fixed;inset:0;z-index:30;display:grid;place-items:center;padding:16px;background:#0009;backdrop-filter:blur(6px);opacity:0;pointer-events:none;transition:opacity .35s var(--ease)}
+#syncOverlay.open{opacity:1;pointer-events:auto}
+.sync-card{width:min(430px,100%);background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:0 24px 60px #0006;transform:translateY(14px) scale(.98);transition:transform .4s var(--ease)}
+#syncOverlay.open .sync-card{transform:none}
+.sync-card h3{font-size:18px;margin-bottom:6px}
+.sync-card p{font-size:13px;color:var(--mute)}
+.sync-card .sync-status{margin:10px 0;font-weight:600;color:var(--ink)}
+.sync-card label{display:block;font-size:13px;color:var(--mute);margin-top:8px}
+.sync-card input{width:100%;margin-top:6px;background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:9px 12px;font-size:14px;font-family:inherit;direction:ltr;text-align:left;transition:border-color .3s var(--ease),box-shadow .3s var(--ease)}
+.sync-card input:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 25%,transparent)}
+.sync-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.sync-btns button{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:99px;padding:6px 16px;font-size:13px;font-family:inherit;cursor:pointer;transition:transform .3s var(--ease),border-color .3s var(--ease)}
+.sync-btns button:hover{border-color:var(--acc)}
+.sync-btns button:active{transform:scale(.96)}
+.sync-btns .sync-main{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}
+.sync-card .sync-note{margin-top:14px;font-size:12px}
+.sync-card a{color:var(--acc)}
+@media print{#syncOverlay{display:none}}
 </style></head><body><div class="wrap"><div class="hero"><div><h1 id="ttl">برنامه مطالعه</h1><p class="sub" id="sub">امتحانات دی ۱۴۰۵ · هر بخش ۱:۱۵ تا ۱:۳۰</p><p class="sub" id="t"></p><div id="next"></div><p class="warn" id="w"></p></div>
 <div class="ring"><svg width="128" height="128"><circle cx="64" cy="64" r="54"/><circle id="arc" cx="64" cy="64" r="54"/></svg><b id="pc"></b></div></div>
 <nav class="tools" id="tools"></nav>
@@ -344,7 +369,7 @@ function updateStudyUI(d){
  const el=a.querySelector(".study");if(el)el.outerHTML=studyHTML(d)}
 function commitStudy(d,minutes){
  if(minutes)s._study[d]=minutes;else delete s._study[d];
- try{localStorage.setItem(K,JSON.stringify(s))}catch(x){}
+ markChanged();
  delete studyDrafts[d];delete studyErrors[d];studySavedDay=d;
  clearTimeout(studySavedTimer);
  studySavedTimer=setTimeout(()=>{if(studySavedDay===d){studySavedDay=null;updateStudyUI(d)}},2000);
@@ -437,7 +462,7 @@ function paint(){
  decorate();$('t').textContent=progressText(n,T.length);
  layout=sig(day);last=today;lastOver=overSig(today)}
 let last,lastOver;
-document.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const k=b.dataset.k;if(s[k])s[k]=0;else s[k]=k.endsWith('-pre')?5:Math.max(5,Math.min(todayNum(),30));delete s._p;const on=!!s[k],r=b.getBoundingClientRect();try{localStorage.setItem(K,JSON.stringify(s))}catch(x){}update();
+document.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const k=b.dataset.k;if(s[k])s[k]=0;else s[k]=k.endsWith('-pre')?5:Math.max(5,Math.min(todayNum(),30));delete s._p;const on=!!s[k],r=b.getBoundingClientRect();markChanged();update();
  const c=document.querySelector('.chip[data-k="'+k+'"]');if(c&&on){c.classList.add('pop');burst(r,c.closest('article').classList.contains('full')?70:12)}});
 let filter='';
 function decorate(){
@@ -447,13 +472,16 @@ function decorate(){
 function renderTools(){$('tools').innerHTML='<button data-a="today">'+(L()?'Today':'امروز')+'</button>'
  +'<button data-a="theme">'+(L()?'◐ Light / Dark':'◐ روشن / تیره')+'</button>'
  +'<button data-a="lang" aria-label="Language / زبان">EN / فارسی</button>'
+ +'<button data-a="sync" id="syncBtn">'+(L()?'🔄 Sync':'🔄 همگام‌سازی')+'</button>'
  +'<button data-f=""'+(filter?'':' class="sel"')+'>'+(L()?'All':'همه')+'</button>'
- +Object.keys(N).map(k=>'<button data-f="'+k+'"'+(filter===k?' class="sel"':'')+'>'+subj(k)+'</button>').join('')}
+ +Object.keys(N).map(k=>'<button data-f="'+k+'"'+(filter===k?' class="sel"':'')+'>'+subj(k)+'</button>').join('');
+ if(window.__syncReady)updateSyncBtn()}
 renderStatic();renderTools();
 $('tools').onclick=e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.a==='today'){const a=document.querySelector('article.today');if(a)a.scrollIntoView({block:'center'})}
- else if(b.dataset.a==='theme'){const l=document.documentElement.classList.toggle('light');try{localStorage.setItem('theme',l?'light':'')}catch(x){}}
- else if(b.dataset.a==='lang'){LANG=L()?'fa':'en';try{localStorage.setItem('lang',LANG)}catch(x){}renderStatic();renderTools();paint()}
+ else if(b.dataset.a==='theme'){const l=document.documentElement.classList.toggle('light');try{localStorage.setItem('theme',l?'light':'')}catch(x){}markChanged()}
+ else if(b.dataset.a==='lang'){LANG=L()?'fa':'en';try{localStorage.setItem('lang',LANG)}catch(x){}markChanged();renderStatic();renderTools();paint()}
+ else if(b.dataset.a==='sync'){openSyncPanel()}
  else{filter=b.dataset.f;document.querySelectorAll('[data-f]').forEach(x=>x.classList.toggle('sel',x===b));document.querySelectorAll('.chip').forEach(c=>c.classList.toggle('dim',!!filter&&!c.classList.contains(filter)))}};
 try{if(localStorage.getItem('theme')==='light')document.documentElement.classList.add('light')}catch(x){}
 function burst(r,n){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
@@ -462,4 +490,140 @@ function burst(r,n){if(matchMedia('(prefers-reduced-motion:reduce)').matches)ret
   e.animate([{transform:'translate3d(0,0,0)',opacity:1},{transform:`translate3d(${x*.8}px,${y}px,0) rotate(160deg)`,opacity:1,offset:.45},{transform:`translate3d(${x*1.15}px,${y+170}px,0) rotate(360deg)`,opacity:0}],{duration:1300+Math.random()*600,easing:'cubic-bezier(.3,.6,.4,1)'}).onfinish=()=>e.remove()}}
 document.body.classList.add('intro');setTimeout(()=>document.body.classList.remove('intro'),1600);
 paint();setInterval(()=>{const t=todayNum();if(t!==last||overSig(t)!==lastOver)paint()},60000);
+/* Cross-device sync via GitHub: state.json in TBenyto/Planner is the shared
+   snapshot (ticks, prev tick days, study times, language, theme, updatedAt).
+   Reading is public (no token); writing needs Benyamin's fine-grained PAT
+   (Planner repo only, Contents read/write), pasted in the sync panel and
+   stored ONLY in this device's localStorage — never in code or the repo.
+   Last-write-wins by updatedAt. Any failure falls back to local state. */
+const SYNC_API='https://api.github.com/repos/TBenyto/Planner/contents/state.json';
+let deviceId='';try{deviceId=localStorage.getItem(K+'_device')||'';if(!deviceId){deviceId='d'+Math.random().toString(36).slice(2,10);localStorage.setItem(K+'_device',deviceId)}}catch(e){}
+let localUpd=0;try{localUpd=Number(localStorage.getItem(K+'_upd'))||0}catch(e){}
+function isSeedState(){
+ const seed={'ar-pre':5,'fa-pre':5,'ca-pre':5,'ar-0':6,'ar-1':6,'fa-0':6,'fa-1':6,'ph-0':6};
+ const ticks={};for(const k in s)if(k[0]!=='_'&&s[k])ticks[k]=s[k];
+ return JSON.stringify(ticks)===JSON.stringify(seed)
+  &&JSON.stringify(s._study||{})===JSON.stringify({5:405,6:470})
+  &&LANG==='fa'&&!document.documentElement.classList.contains('light')}
+/* Local changes made before sync existed have no timestamp: if the local
+   state already differs from the seed, treat it as newest so the first
+   remote pull never overwrites it. */
+if(!localUpd&&!isSeedState()){localUpd=Date.now();try{localStorage.setItem(K+'_upd',String(localUpd))}catch(e){}}
+let syncState='off',syncWhen=0,syncTimer=null,pulling=false,pushing=false;
+const getToken=()=>{try{return localStorage.getItem(K+'_token')||''}catch(e){return ''}};
+function snapshot(){const ticks={};for(const k in s)if(k[0]!=='_')ticks[k]=s[k];
+ return{v:1,updatedAt:localUpd,deviceId:deviceId,ticks:ticks,_p:s._p||{},_study:s._study||{},
+  lang:LANG,theme:document.documentElement.classList.contains('light')?'light':''}}
+function persistLocal(){try{localStorage.setItem(K,JSON.stringify(s));
+ localStorage.setItem(K+'_upd',String(localUpd));
+ localStorage.setItem('lang',LANG);
+ localStorage.setItem('theme',document.documentElement.classList.contains('light')?'light':'')}catch(e){}}
+function markChanged(){localUpd=Date.now();persistLocal();schedulePush()}
+function schedulePush(){if(!getToken()){setSyncState('off');return}
+ clearTimeout(syncTimer);syncTimer=setTimeout(pushSync,1500)}
+const b64enc=str=>{const bytes=new TextEncoder().encode(str);let bin='';
+ for(let i=0;i<bytes.length;i+=8192)bin+=String.fromCharCode.apply(null,bytes.subarray(i,i+8192));
+ return btoa(bin)};
+const b64dec=b64=>{const bin=atob(String(b64).replace(/\s/g,''));
+ const bytes=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+ return new TextDecoder().decode(bytes)};
+async function fetchRemote(){const h={Accept:'application/vnd.github+json'};
+ const tok=getToken();if(tok)h.Authorization='Bearer '+tok;
+ const r=await fetch(SYNC_API+'?ref=main&t='+Date.now(),{headers:h,cache:'no-store'});
+ if(r.status===404)return null;
+ if(!r.ok)throw new Error('GET '+r.status);
+ const j=await r.json();return{sha:j.sha,data:JSON.parse(b64dec(j.content))}}
+function applyRemote(d){s={};for(const k in (d.ticks||{}))s[k]=d.ticks[k];
+ s._study=d._study||{};s._p=d._p||{};
+ LANG=d.lang==='en'?'en':'fa';
+ document.documentElement.classList.toggle('light',d.theme==='light');
+ localUpd=Number(d.updatedAt)||0;persistLocal();
+ renderStatic();renderTools();paint()}
+async function pullSync(){if(pulling||pushing)return;pulling=true;
+ if(getToken()&&syncState!=='err')setSyncState('syncing');
+ try{const rem=await fetchRemote();
+  if(rem&&rem.data&&Number(rem.data.updatedAt)>localUpd)applyRemote(rem.data);
+  setSyncState(getToken()?'ok':'off')}
+ catch(e){setSyncState('err')}
+ finally{pulling=false;updateSyncBtn()}}
+async function putState(sha){const body={message:'Planner sync',branch:'main',
+  content:b64enc(JSON.stringify(snapshot(),null,1))};
+ if(sha)body.sha=sha;
+ return fetch(SYNC_API,{method:'PUT',headers:{Accept:'application/vnd.github+json',
+  Authorization:'Bearer '+getToken(),'Content-Type':'application/json'},
+  body:JSON.stringify(body)})}
+async function pushSync(){if(!getToken()){setSyncState('off');return}
+ if(pushing)return;pushing=true;setSyncState('syncing');
+ try{let rem=await fetchRemote();
+  if(rem&&Number(rem.data.updatedAt)>localUpd){applyRemote(rem.data);setSyncState('ok');return}
+  if(rem&&Number(rem.data.updatedAt)===localUpd){setSyncState('ok');return}
+  const updAtStart=localUpd;
+  let res=await putState(rem?rem.sha:null);
+  if(res.status===409||res.status===422){
+   rem=await fetchRemote();
+   if(rem&&Number(rem.data.updatedAt)>localUpd){applyRemote(rem.data);setSyncState('ok');return}
+   res=await putState(rem?rem.sha:null)}
+  if(!res.ok)throw new Error('PUT '+res.status);
+  setSyncState('ok');
+  if(localUpd!==updAtStart)schedulePush()}
+ catch(e){setSyncState('err')}
+ finally{pushing=false;updateSyncBtn()}}
+function syncStatusText(){const t=syncWhen?new Date(syncWhen).toLocaleTimeString(L()?'en-GB':'fa-IR',{hour:'2-digit',minute:'2-digit'}):'';
+ if(syncState==='syncing')return L()?'Syncing…':'در حال همگام‌سازی…';
+ if(syncState==='ok')return (L()?'Synced':'همگام شد')+(t?' · '+t:'');
+ if(syncState==='err')return L()?'Sync error — working offline, will retry':'خطای همگام‌سازی — آفلاین ادامه می‌دهد و دوباره تلاش می‌کند';
+ return L()?'Not connected — ticks stay on this device only':'متصل نیست — تیک‌ها فقط روی همین دستگاه می‌مانند'}
+function setSyncState(st){syncState=st;if(st==='ok')syncWhen=Date.now();updateSyncBtn()}
+function updateSyncBtn(){const b=$('syncBtn');if(!b)return;
+ b.innerHTML=(L()?'🔄 Sync':'🔄 همگام‌سازی')+' <i class="sync-dot '+syncState+'"></i>';
+ b.title=syncStatusText();
+ const st=$('syncStatus');if(st)st.textContent=syncStatusText()}
+/* Sync panel (token entry). Token input is type=password; the token is kept
+   only in this device's localStorage and never rendered back into the page. */
+const syncOverlay=document.createElement('div');syncOverlay.id='syncOverlay';
+syncOverlay.innerHTML='<div class="sync-card" role="dialog" aria-modal="true">'
+ +'<h3 id="syncTitle"></h3><p id="syncDesc"></p><p class="sync-status" id="syncStatus"></p>'
+ +'<label><span id="syncTokLabel"></span><input type="password" id="syncToken" autocomplete="off" spellcheck="false" placeholder="github_pat_…"></label>'
+ +'<div class="sync-btns"><button type="button" class="sync-main" id="syncConnect"></button>'
+ +'<button type="button" id="syncNow"></button>'
+ +'<button type="button" id="syncDisconnect"></button>'
+ +'<button type="button" id="syncClose"></button></div>'
+ +'<p class="sync-note" id="syncNote"></p></div>';
+document.body.appendChild(syncOverlay);
+function renderSyncPanel(){const en=L();
+ $('syncTitle').textContent=en?'🔄 Sync between devices':'🔄 همگام‌سازی بین دستگاه‌ها';
+ $('syncDesc').textContent=en
+  ?'Ticks and study times sync through your GitHub repo. Paste your fine-grained token (Planner repo only, Contents read/write) once on each device. It is stored only on this device.'
+  :'تیک‌ها و ساعت مطالعه از طریق مخزن گیت‌هابت همگام می‌شوند. توکنت (فقط مخزن Planner، دسترسی Contents خواندن/نوشتن) را یک بار روی هر دستگاه وارد کن. توکن فقط روی همین دستگاه ذخیره می‌شود.';
+ $('syncTokLabel').textContent=en?'GitHub token':'توکن گیت‌هاب';
+ $('syncConnect').textContent=en?'Connect & sync':'اتصال و همگام‌سازی';
+ $('syncNow').textContent=en?'Sync now':'همگام‌سازی الان';
+ $('syncDisconnect').textContent=en?'Disconnect':'قطع اتصال';
+ $('syncDisconnect').style.display=getToken()?'':'none';
+ $('syncClose').textContent=en?'Close':'بستن';
+ $('syncToken').placeholder=getToken()?'••••••••••••':(en?'Paste token here':'توکن را اینجا بچسبان');
+ $('syncNote').innerHTML=en
+  ?'No token yet? Create one at <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">github.com/settings/personal-access-tokens</a> — Repository access: only <b>Planner</b>, Permissions: <b>Contents: Read and write</b>.'
+  :'توکن نداری؟ از <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">github.com/settings/personal-access-tokens</a> بساز — دسترسی مخزن: فقط <b>Planner</b>، مجوز: <b>Contents: Read and write</b>.';
+ updateSyncBtn()}
+function openSyncPanel(){renderSyncPanel();syncOverlay.classList.add('open');
+ setTimeout(()=>$('syncToken').focus(),60)}
+function closeSyncPanel(){syncOverlay.classList.remove('open');$('syncToken').value=''}
+syncOverlay.addEventListener('click',e=>{if(e.target===syncOverlay)closeSyncPanel()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSyncPanel()});
+$('syncClose').onclick=closeSyncPanel;
+$('syncConnect').onclick=()=>{const v=$('syncToken').value.trim();
+ if(v){try{localStorage.setItem(K+'_token',v)}catch(e){}$('syncToken').value=''}
+ renderSyncPanel();if(getToken())pushSync();else setSyncState('off')};
+$('syncNow').onclick=()=>{if(getToken())pushSync();else pullSync()};
+$('syncDisconnect').onclick=()=>{try{localStorage.removeItem(K+'_token')}catch(e){}
+ $('syncToken').value='';setSyncState('off');renderSyncPanel()};
+window.__syncReady=true;
+setSyncState(getToken()?'syncing':'off');
+pullSync();
+window.addEventListener('focus',pullSync);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')pullSync()});
+window.addEventListener('online',()=>{pullSync();schedulePush()});
+setInterval(()=>{if(document.visibilityState==='visible')pullSync()},20000);
+
 </script></body></html>
